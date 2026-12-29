@@ -1,0 +1,28 @@
+name: NSE Dual Bollinger MTF Scanner
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 17:45 Asia/Kolkata = 12:15 UTC, Monday-Friday
+    - cron: "15 12 * * 1-5"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run scanner
+        env:
+          API_TOKEN: ${{ secrets.API_TOKEN }}
+          APPS_SCRIPT_WEB_APP_URL: ${{ secrets.APPS_SCRIPT_WEB_APP_URL }}
+          SCAN_WORKERS: "5"
+        run: python scanner.py
